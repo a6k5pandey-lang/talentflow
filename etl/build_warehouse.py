@@ -75,6 +75,9 @@ dim_employee = Table("dim_employee", md,
     Column("is_active", Boolean),
     Column("tenure_days", Integer),
     Column("is_manager", Boolean),
+    Column("hire_year", Integer),
+    Column("is_mature_90d", Boolean),                   # hired >= 90 days before AS_OF: had the chance to leave within 90 days
+    Column("is_mature_12m", Boolean),                   # hired >= 365 days before AS_OF: had the chance to reach 12 months
     Column("dq_hire_before_application", Boolean))      # flagged, not deleted: someone should fix the source
 
 fct_application = Table("fct_application", md,
@@ -84,6 +87,8 @@ fct_application = Table("fct_application", md,
     Column("department_id", Integer, ForeignKey("dim_department.department_id")),
     Column("source_id", Integer, ForeignKey("dim_source.source_id")),
     Column("applied_date", Date),
+    Column("applied_year", Integer),
+    Column("hired_year", Integer),
     Column("application_status", String(20)),
     Column("furthest_stage", String(50)),
     Column("rejected_date", Date),
@@ -211,6 +216,7 @@ def transform(raw):
         "department_id": a["job_id"].map(j.set_index("id")["department"]).map(dept_id),
         "source_id": a["source_name"].map(source_id),
         "applied_date": a["applied"].dt.date, "application_status": a["status"],
+        "applied_year": a["applied"].dt.year.astype("Int64"), "hired_year": a["hired"].dt.year.astype("Int64"),
         "furthest_stage": a["current_stage"].str["name"],
         "rejected_date": pd.to_datetime(a["rejected_at"]).dt.date, "hired_date": a["hired"].dt.date,
         "days_to_hire": (a["hired"] - a["applied"]).dt.days,
@@ -257,6 +263,9 @@ def transform(raw):
         "is_active": w["term"].isna(),
         "tenure_days": (w["term"].fillna(AS_OF) - w["hire"]).dt.days,
         "is_manager": w["employee_id"].isin(managers),
+        "hire_year": w["hire"].dt.year.astype("Int64"),
+        "is_mature_90d": w["hire"] <= AS_OF - pd.Timedelta(days=90),
+        "is_mature_12m": w["hire"] <= AS_OF - pd.Timedelta(days=365),
         "dq_hire_before_application": bad_dates,
     })
 

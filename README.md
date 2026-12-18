@@ -78,3 +78,15 @@ Tables: `dim_department`, `dim_source`, `dim_job`, `dim_employee`, `fct_applicat
 (names and emails, kept apart from analytics) and `dq_issue_log` (every fix the cleaning made).
 
 Starter queries for SSMS: `etl/example_queries.sql`.
+
+---
+
+# Step 4: metrics layer
+
+```powershell
+python etl/build_warehouse.py --db sqlserver --server "MANTHAN-LAPTOP\SQLEXPRESS"   # rebuild: step 4 adds columns
+python etl/build_metrics.py  --db sqlserver --server "MANTHAN-LAPTOP\SQLEXPRESS"    # creates the views
+```
+
+Eight SQL views in `metrics/metric_views.sql` define each HR metric once. Definitions and formulas are in
+`docs/metric_glossary.md`. Dashboards read only from these views.
