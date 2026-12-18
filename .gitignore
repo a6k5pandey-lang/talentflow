@@ -1,0 +1,30 @@
+# --- Generated data (rebuild any time with generate_data.py -> ingest.py -> build_warehouse.py) ---
+data/
+lake/
+warehouse.db
+*.db
+
+# --- Secrets: never commit passwords, keys or connection strings ---
+.env
+*.env
+.aws/
+credentials*
+*.pem
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+
+# --- Editors and OS ---
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

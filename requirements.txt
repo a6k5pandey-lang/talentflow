@@ -1,0 +1,10 @@
+pandas>=2.2
+numpy
+faker
+matplotlib
+notebook
+boto3
+moto[s3]
+pytest
+sqlalchemy>=2.0
+pyodbc
